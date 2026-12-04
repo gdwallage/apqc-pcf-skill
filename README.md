@@ -1,6 +1,17 @@
-# apqc-pcf: guide to the skill
+# APQC Process Classification Framework (PCF) Skill & Toolkit
+
+> **Author & Owner:** Gary Wallage · **Licence:** Proprietary — All Rights Reserved ([`LICENSE`](LICENSE)). Viewing and evaluation only; licensed use by Gary Wallage only.
 
 A skill that gives an AI assistant working command of the **APQC Process Classification Framework (PCF)**: what it is, how it is numbered, where every element sits, and how to use it to start process work. All numbers, IDs and names are read from cached datasets by a script, never recalled from memory.
+
+```mermaid
+flowchart LR
+    DATA["20 Cached PCF Frameworks\nCross-Industry v8.0 + 18 Industry\n+ NACE Definitions + OSB Glossary"] --> CLI["scripts/pcf.py\nsearch · tree · show · choose\nvalidate · diff · rollup · build"]
+    CLI --> REG["Registers & SIPOCs\n(.xlsx / .csv / .md)"]
+    CLI --> MAP["Process Landscapes\n(SVG / PNG)"]
+    CLI --> EXP["build_explorer.py\nInteractive HTML\nMaturity Explorer"]
+    CLI --> CUST["Custom Framework Builder\n(scaffold · build · check)"]
+```
 
 This README is the full description of the skill and its use. `SKILL.md` is the short, machine-facing version the assistant loads; this file is for people.
 
@@ -13,12 +24,12 @@ Contents: 1 What is in the package · 2 What it can do · 3 What it cannot do ·
 | Part | What it holds |
 |---|---|
 | `SKILL.md` | Frontmatter (`name`, `description`), the mode table, 22 operating rules, commands, portability notes |
-| `data/` | 21 framework datasets (`pcf_*.json`), a registry (`frameworks.json`), settings (`config.json`), the build spec for the IT services framework, the Seven Tenets mapping, the OSB glossary (973 terms) |
+| `data/` | 20 framework datasets (`pcf_*.json`), a registry (`frameworks.json`), settings (`config.json`), the Seven Tenets mapping, the OSB glossary (973 terms) |
 | `scripts/` | `pcf.py` (all lookups and outputs), `build_explorer.py`, two PDF ingesters, `smoke_test_explorer.py` |
-| `references/` | 15 method notes: fundamentals, classification method, BPMN integration, SIPOC, framework building, industry editions, source quirks, case studies, practice, and others |
+| `references/` | 14 method notes: fundamentals, classification method, BPMN integration, SIPOC, framework building, industry editions, source quirks, case studies, practice, and others |
 | `assets/` | The Maturity Explorer HTML template |
 
-**Frameworks loaded (21):**
+**Frameworks loaded (20):**
 - Cross-Industry v8.0 (February 2026): 13 categories, 74 process groups, 362 processes, 1,357 activities, 215 tasks (2,021 elements).
 - 18 APQC industry editions. v8.0: Utilities, Banking, Consumer Products, Consumer Electronics. v7.2.2: Upstream Petroleum, Downstream Petroleum, Property and Casualty Insurance, Life Sciences, Broadcasting, Automotive, Airline, Aerospace and Defense. v7.2.1: Retail, Health Insurance Payor, Healthcare Provider, Education, City Government. Telecommunications v5.0.2.
 - NACE Corrosion edition v1.1.1, which is the only source of element definitions.
@@ -175,9 +186,10 @@ Optional packages: `openpyxl` for xlsx export, `cairosvg` for PNG landscapes, `p
 
 ## 8. Licence and attribution
 
+- **Copyright © 2026 Gary Wallage. All Rights Reserved.** All skill definitions, Python scripts, Maturity Explorer tooling, and method notes in this repository are **proprietary** and **not open-source or freeware**. Publication on GitHub is for viewing and evaluation only; any operational, commercial, organisational, or derivative use requires an express written licence from **Gary Wallage**. See [`LICENSE`](LICENSE) for full terms.
 - PCF names, numbers and structure are APQC's, an open standard free to use with attribution. Any deliverable reproducing them carries APQC's attribution text.
 - Derived frameworks carry the derivative notice and are not APQC's. Do not quote APQC benchmarks against them.
-- Case studies: no reuse licence stated; quote sparingly. Glossary: "© 2024 APQC", no derivative-use licence stated. Check APQC's terms before sharing this package outside the organisation, because it contains APQC-derived data and the glossary.
+- Case studies and the OSB Glossary ("© 2024 APQC") remain subject to APQC's applicable terms of use.
 
 ---
 
@@ -193,7 +205,7 @@ Optional packages: `openpyxl` for xlsx export, `cairosvg` for PNG landscapes, `p
 
 | Symptom | Cause and fix |
 |---|---|
-| `info` does not list 21 frameworks | Wrong path or incomplete copy. Re-extract the package; do not continue |
+| `info` does not list 20 frameworks | Wrong path or incomplete copy. Re-extract the package; do not continue |
 | "no framework chosen" note on every command | Expected until you pass `--framework`, set a default, or run `config --ask off` |
 | `config` or `build` fails with a permission error | Skill folder or working directory is read-only. Set `PCF_CUSTOM_DIR` to a writable folder |
 | A derived framework is not found | Run from the folder that contains `pcf_custom/`, or set `PCF_CUSTOM_DIR` to it |
