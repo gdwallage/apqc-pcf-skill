@@ -1,0 +1,183 @@
+[
+ {
+  "id": "apqc-pcf-cross-industry",
+  "version": "8.0",
+  "file": "pcf_cross_industry_v8.0.json",
+  "kind": "cross-industry",
+  "industry": "",
+  "status": "loaded",
+  "published": "2026-02"
+ },
+ {
+  "id": "apqc-pcf-utilities",
+  "version": "8.0",
+  "file": "pcf_utilities_v8.0.json",
+  "kind": "industry",
+  "industry": "Utilities",
+  "status": "loaded",
+  "published": "February 2026"
+ },
+ {
+  "id": "apqc-pcf-consumer-products",
+  "version": "8.0",
+  "file": "pcf_consumer_products_v8.0.json",
+  "kind": "industry",
+  "industry": "Consumer Products",
+  "status": "loaded",
+  "published": "February 2026"
+ },
+ {
+  "id": "apqc-pcf-consumer-electronics",
+  "version": "8.0",
+  "file": "pcf_consumer_electronics_v8.0.json",
+  "kind": "industry",
+  "industry": "Consumer Electronics",
+  "status": "loaded",
+  "published": "February 2026"
+ },
+ {
+  "id": "apqc-pcf-banking",
+  "version": "8.0",
+  "file": "pcf_banking_v8.0.json",
+  "kind": "industry",
+  "industry": "Banking",
+  "status": "loaded",
+  "published": "February 2026"
+ },
+ {
+  "id": "apqc-pcf-downstream-petroleum",
+  "version": "7.2.2",
+  "file": "pcf_downstream_petroleum_v7.2.2.json",
+  "kind": "industry",
+  "industry": "Petroleum Downstream",
+  "status": "loaded",
+  "published": "March 2025"
+ },
+ {
+  "id": "apqc-pcf-property-casualty-insurance",
+  "version": "7.2.2",
+  "file": "pcf_property_casualty_insurance_v7.2.2.json",
+  "kind": "industry",
+  "industry": "Property and Casualty Insurance",
+  "status": "loaded",
+  "published": "March 2025"
+ },
+ {
+  "id": "apqc-pcf-life-sciences",
+  "version": "7.2.2",
+  "file": "pcf_life_sciences_v7.2.2.json",
+  "kind": "industry",
+  "industry": "Life Sciences",
+  "status": "loaded",
+  "published": "March 2025"
+ },
+ {
+  "id": "apqc-pcf-broadcasting",
+  "version": "7.2.2",
+  "file": "pcf_broadcasting_v7.2.2.json",
+  "kind": "industry",
+  "industry": "Broadcasting",
+  "status": "loaded",
+  "published": "March 2025"
+ },
+ {
+  "id": "apqc-pcf-aerospace-defense",
+  "version": "7.2.2",
+  "file": "pcf_aerospace_defense_v7.2.2.json",
+  "kind": "industry",
+  "industry": "Aerospace and Defense",
+  "status": "loaded",
+  "published": "March 2025"
+ },
+ {
+  "id": "apqc-pcf-retail",
+  "version": "7.2.1",
+  "file": "pcf_retail_v7.2.1.json",
+  "kind": "industry",
+  "industry": "Retail",
+  "status": "loaded",
+  "published": "January 2019"
+ },
+ {
+  "id": "apqc-pcf-health-insurance-payor",
+  "version": "7.2.1",
+  "file": "pcf_health_insurance_payor_v7.2.1.json",
+  "kind": "industry",
+  "industry": "Health Insurance Payor",
+  "status": "loaded",
+  "published": "January 2019"
+ },
+ {
+  "id": "apqc-pcf-healthcare-provider",
+  "version": "7.2.1",
+  "file": "pcf_healthcare_provider_v7.2.1.json",
+  "kind": "industry",
+  "industry": "Healthcare Provider",
+  "status": "loaded",
+  "published": "January 2019"
+ },
+ {
+  "id": "apqc-pcf-education",
+  "version": "7.2.1",
+  "file": "pcf_education_v7.2.1.json",
+  "kind": "industry",
+  "industry": "Education",
+  "status": "loaded",
+  "published": "January 2019"
+ },
+ {
+  "id": "apqc-pcf-telecom",
+  "version": "5.0.2",
+  "file": "pcf_telecom_v5.0.2.json",
+  "kind": "industry",
+  "industry": "Telecommunications",
+  "status": "loaded",
+  "published": "November 2008"
+ },
+ {
+  "id": "apqc-pcf-automotive",
+  "version": "7.2.2",
+  "file": "pcf_automotive_v7.2.2.json",
+  "kind": "industry",
+  "industry": "Automotive",
+  "status": "loaded",
+  "published": "March 2025"
+ },
+ {
+  "id": "apqc-pcf-upstream-petroleum",
+  "version": "7.2.2",
+  "file": "pcf_upstream_petroleum_v7.2.2.json",
+  "kind": "industry",
+  "industry": "Petroleum Upstream",
+  "status": "loaded",
+  "published": "March 2025"
+ },
+ {
+  "id": "apqc-pcf-airline",
+  "version": "7.2.2",
+  "file": "pcf_airline_v7.2.2.json",
+  "kind": "industry",
+  "industry": "Airline",
+  "status": "loaded",
+  "published": "March 2025"
+ },
+ {
+  "id": "apqc-pcf-city-government",
+  "version": "7.2.1",
+  "file": "pcf_city_government_v7.2.1.json",
+  "kind": "industry",
+  "industry": "City Government",
+  "status": "loaded",
+  "published": "January 2019"
+ },
+ {
+  "id": "apqc-pcf-corrosion-nace",
+  "version": "1.1.1",
+  "file": "pcf_corrosion_nace_v1.1.1.json",
+  "kind": "industry",
+  "industry": "Corrosion management (NACE)",
+  "status": "loaded",
+  "published": "December 2018",
+  "definitions": true
+ }
+]

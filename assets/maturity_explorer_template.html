@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PCF Maturity Explorer</title>
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f5f7fa; --panel:#ffffff; --head:#0b2e55; --head-ink:#ffffff; --ink:#1b2430; --muted:#5a6676; --line:#d5dce6;
+  --accent:#0e7490; --btn-ink:#ffffff; --accent-soft:#e1f1f5; --warn:#8a4b00; --warn-bg:#fff4e0; --row-hover:#eef3f9; --sel:#dcebf7;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10161d; --panel:#18212b; --head:#0a1a2e; --head-ink:#f2f6fa; --ink:#e6ebf1; --muted:#9aa6b5; --line:#2c3947;
+    --accent:#4cc3dc; --btn-ink:#06222b; --accent-soft:#143641; --warn:#f2c37a; --warn-bg:#3a2b12; --row-hover:#1f2c39; --sel:#1d3a52;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10161d; --panel:#18212b; --head:#0a1a2e; --head-ink:#f2f6fa; --ink:#e6ebf1; --muted:#9aa6b5; --line:#2c3947;
+  --accent:#4cc3dc; --btn-ink:#06222b; --accent-soft:#143641; --warn:#f2c37a; --warn-bg:#3a2b12; --row-hover:#1f2c39; --sel:#1d3a52;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header{background:var(--head);color:var(--head-ink);display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 14px;flex:none}
+header a{color:var(--head-ink)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.brand small{font-weight:400;opacity:.8}
+#navbtn,#optbtn{display:none;background:transparent;border:1px solid rgba(255,255,255,.4);color:var(--head-ink);border-radius:6px;padding:3px 8px;font-size:12px}
+header input[type=search]{width:min(320px,60vw);padding:6px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:var(--head-ink)}
+header input::placeholder{color:rgba(255,255,255,.7)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12px}
+.ctl label{display:flex;align-items:center;gap:5px}
+.ctl select{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:3px 6px;color:var(--head-ink)}
+.ctl select option{color:#1b2430;background:#fff}
+.hbtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:var(--head-ink);border-radius:6px;padding:4px 10px;font-size:12px}
+.hbtn:hover{background:rgba(255,255,255,.24)}
+.status{margin-left:auto;font-size:12px;opacity:.95;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#9aa6b5;display:inline-block}
+.dot.ok{background:#4caf6a}.dot.warn{background:#f0a030}.dot.bad{background:#e0584d}
+#app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(270px,360px) 1fr}
+#nav{overflow:auto;background:var(--panel);border-right:1px solid var(--line);padding:6px 0}
+#main{overflow:auto;padding:16px 20px 40px}
+.trow{display:flex;align-items:center;gap:4px;padding:2px 8px 2px 4px;border-radius:5px;margin:0 4px}
+.trow:hover{background:var(--row-hover)}
+.trow.sel{background:var(--sel)}
+.caret{width:20px;height:20px;border:0;background:transparent;color:var(--muted);padding:0;flex:none;border-radius:4px}
+.caret:hover{background:var(--line)}
+.caret.leaf{visibility:hidden}
+.tl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.tn{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:6px;font-size:12px}
+.pill{display:inline-block;min-width:34px;text-align:center;border-radius:999px;padding:0 7px;font-size:11px;font-weight:700;line-height:18px;font-variant-numeric:tabular-nums;flex:none}
+.m0{background:#c0392b;color:#fff}.m1{background:#f08a4b;color:#1a1a1a}.m2{background:#f6d55c;color:#1a1a1a}
+.m3{background:#a7d676;color:#1a1a1a}.m4{background:#4caf6a;color:#0b1a10}.m5{background:#1b7f4a;color:#fff}
+.mnone{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.mna{background:var(--line);color:var(--muted)}
+h1{font-size:20px;margin:0 0 4px} h2{font-size:15px;margin:22px 0 8px} h3{font-size:13px;margin:0 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.crumbs{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;flex-wrap:wrap;gap:2px 4px}
+.crumbs a{color:var(--muted)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.badge{font-size:11px;border-radius:5px;padding:1px 7px;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
+.badge.local{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.badge.val{border-color:var(--warn);color:var(--warn);background:var(--warn-bg)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)} .small{font-size:12px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:5px 10px;min-width:38px}
+.seg button:hover{border-color:var(--accent)}
+.seg button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px;font-weight:700}
+.seg button.m0{background:#c0392b;color:#fff;border-color:#c0392b}.seg button.m1{background:#f08a4b;color:#1a1a1a;border-color:#f08a4b}.seg button.m2{background:#f6d55c;color:#1a1a1a;border-color:#f6d55c}
+.seg button.m3{background:#a7d676;color:#1a1a1a;border-color:#a7d676}.seg button.m4{background:#4caf6a;color:#0b1a10;border-color:#4caf6a}.seg button.m5{background:#1b7f4a;color:#fff;border-color:#1b7f4a}
+.seg button:disabled,select:disabled,input:disabled,textarea:disabled{opacity:.5;cursor:not-allowed}
+.cov{display:inline-block;width:70px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;vertical-align:middle}
+.cov i{display:block;height:100%;background:var(--accent)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted)}
+.tblwrap{overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--btn-ink);border-radius:7px;padding:5px 12px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.note{width:100%;min-height:54px;border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:6px 8px}
+input[type=number],select{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;gap:5px;align-items:center;border-radius:6px;padding:2px 8px;font-size:12px;border:1px solid transparent}
+.chip:hover{text-decoration:none;filter:brightness(.95);border-color:var(--ink)}
+.chip .cn{opacity:.75;font-variant-numeric:tabular-nums}
+.hm{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.hm .card{margin:0}
+.hm h3{color:var(--ink);text-transform:none;letter-spacing:0;font-size:13px;display:flex;gap:6px;align-items:center;justify-content:space-between}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);align-items:center}
+.banner{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:8px 12px;margin:10px 0;font-size:13px}
+.def{border-left:3px solid var(--accent);padding:2px 12px;margin:10px 0;color:var(--ink)}
+.linkbox{display:flex;gap:6px;align-items:center}
+.linkbox input{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:4px 8px;font-size:12px}
+#modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+#modal[hidden]{display:none}
+.mbox{background:var(--panel);color:var(--ink);border-radius:12px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:18px 20px;border:1px solid var(--line)}
+.mbox textarea{width:100%;min-height:180px;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace}
+footer.attr{margin-top:28px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+details summary{cursor:pointer;color:var(--muted)}
+@media (max-width:760px){
+  #app{grid-template-columns:1fr}
+  #nav{display:none;position:absolute;z-index:5;left:0;right:0;top:auto;bottom:0;max-height:70%;border-top:1px solid var(--line);box-shadow:0 -8px 20px rgba(0,0,0,.25)}
+  body.navopen #nav{display:block}
+  #navbtn,#optbtn{display:inline-block}
+  .ctl{display:none}
+  body.optopen .ctl{display:flex}
+  .status{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><button id="navbtn" type="button" data-act="navopen" aria-label="Show or hide the hierarchy">&#9776;</button><a href="#home" id="brand">PCF <small>Maturity Explorer</small></a></div>
+  <button id="optbtn" type="button" data-act="optopen" aria-label="Show or hide roll-up options and export">Options</button>
+  <input id="q" type="search" placeholder="Search number, ID or name" aria-label="Search the framework" autocomplete="off">
+  <div class="ctl">
+    <label>Roll-up <select id="method" aria-label="Roll-up method"><option value="avg">Weighted average</option><option value="min">Weakest link (minimum)</option><option value="max">Best (maximum)</option></select></label>
+    <label>Basis <select id="basis" aria-label="Roll-up basis"><option value="mixed">Ratings set at any level win</option><option value="leaves">Leaf ratings only</option></select></label>
+    <button class="hbtn" type="button" data-act="export">Export CSV</button>
+    <button class="hbtn" type="button" data-act="import">Import</button>
+    <button class="hbtn" type="button" data-act="scale">Scale</button>
+  </div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+</header>
+<div id="app"><nav id="nav" aria-label="Framework hierarchy"></nav><main id="main"></main></div>
+<div id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+<script>
+(function(){
+'use strict';
+const DATA = /*__DATA__*/null;
+
+/* ---------------------------------------------------------------- scale (edit here to use another maturity scale) */
+const ORG=(DATA&&DATA.org)||'the organisation';
+const DEFAULT_SCALE=[
+  ["Not performed","The capability does not exist in "+ORG+"."],
+  ["Initial","Performed ad hoc; depends on individuals; little is written down."],
+  ["Managed","Planned and tracked within engagements or teams; repeatable locally."],
+  ["Defined","Standard, documented and used consistently across the firm."],
+  ["Measured","Measured and controlled with data; targets and exceptions are tracked."],
+  ["Optimising","Continuously improved; benchmarked; improvements are routine."]
+];
+const SCALE=(DATA&&DATA.scale&&DATA.scale.length>=2)?DATA.scale:DEFAULT_SCALE;
+function mk(v){ return Math.max(0,Math.min(5,Math.round(v*5/(SCALE.length-1)))); }   // colour class 0..5 whatever the scale length
+const NA=-1;
+const LEVELS=["","Category","Process group","Process","Activity","Task","Sub-task"];
+const ORIGIN={A:"APQC",R:"APQC, renamed",G:"APQC, from another edition",L:"Local to this framework"};
+const EVID={p:"Supported by a public source about "+ORG,i:"Documented in industry sources: confirm "+ORG+"’s version",v:"Typical practice: validate internally"};
+
+/* ---------------------------------------------------------------- pure logic: hierarchy, roll-up, CSV (no DOM) */
+const N=new Map(), KIDS=new Map(), ROOTS=[];
+for(const r of DATA.nodes){
+  const o={num:r[0],id:r[1],name:r[2],lv:r[3],par:r[4],o:r[5],e:r[6],d:r[7],s:r[8],bn:r[9]};
+  N.set(o.num,o); KIDS.set(o.num,[]);
+}
+for(const o of N.values()){ if(o.par&&N.has(o.par)) KIDS.get(o.par).push(o.num); else ROOTS.push(o.num); }
+const BYID=new Map(); { const seen=new Map(); for(const o of N.values()){ if(!o.id) continue; seen.set(o.id,(seen.get(o.id)||0)+1); } for(const o of N.values()){ if(o.id&&seen.get(o.id)===1) BYID.set(o.id,o.num); } }
+function descendants(num){ const out=[]; (function w(n){ for(const k of KIDS.get(n)){ out.push(k); w(k);} })(num); return out; }
+function ancestors(num){ const out=[]; let c=N.get(num); while(c&&c.par){ out.unshift(c.par); c=N.get(c.par);} return out; }
+function aggregate(vals,ws,method){
+  if(!vals.length) return null;
+  if(method==='min') return Math.min.apply(null,vals);
+  if(method==='max') return Math.max.apply(null,vals);
+  let sw=0,s=0; for(let i=0;i<vals.length;i++){ const w=ws[i]; sw+=w; s+=vals[i]*w; }
+  if(sw<=0) return vals.reduce((a,b)=>a+b,0)/vals.length;
+  return s/sw;
+}
+/* ratings: {num:{r:-1|0..5, w:number, n:string, t:epochSeconds}}; returns Map num -> {val,rolled,leaves,assessed,na,own,w,direct} */
+function computeAll(ratings,method,basis){
+  const A=new Map();
+  function visit(num){
+    const kids=KIDS.get(num), own=ratings[num];
+    const hasOwn=own&&own.r!==undefined&&own.r!==null;
+    const isNA=hasOwn&&own.r===NA;
+    const w=(own&&own.w!==undefined&&own.w!==null)?own.w:1;
+    let vals=[],ws=[],leaves=0,assessed=0;
+    for(const k of kids){ const a=visit(k); if(a.na) continue; leaves+=a.leaves; assessed+=a.assessed; if(a.val!==null){ vals.push(a.val); ws.push(a.w);} }
+    const rolled=aggregate(vals,ws,method);
+    let val;
+    if(!kids.length){ val=(hasOwn&&own.r>=0)?own.r:null; leaves=isNA?0:1; assessed=(val!==null)?1:0; }
+    else if(isNA){ val=null; leaves=0; assessed=0; }
+    else if(basis==='mixed'&&hasOwn&&own.r>=0){ val=own.r; }
+    else val=rolled;
+    const rec={val,rolled,leaves,assessed,na:isNA,own:hasOwn?own.r:undefined,w,direct:!!(kids.length&&hasOwn&&own.r>=0)};
+    A.set(num,rec); return rec;
+  }
+  for(const r of ROOTS) visit(r);
+  return A;
+}
+function overall(A,method){
+  const vals=[],ws=[]; let leaves=0,assessed=0;
+  for(const r of ROOTS){ const a=A.get(r); if(a.na) continue; leaves+=a.leaves; assessed+=a.assessed; if(a.val!==null){vals.push(a.val); ws.push(a.w);} }
+  return {val:aggregate(vals,ws,method),leaves,assessed};
+}
+function csvEsc(v){ v=(v===null||v===undefined)?'':String(v); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+function toCSV(ratings,A){
+  const head=["Number","ID","Level","Name","Parent number","Origin","Evidence status","Own rating","Weight","Note","Rolled up from below","Effective maturity","Leaf items","Assessed leaf items"];
+  const lines=[head.map(csvEsc).join(',')];
+  for(const o of N.values()){
+    const r=ratings[o.num], a=A.get(o.num);
+    const own=(r&&r.r!==undefined&&r.r!==null)?(r.r===NA?'N/A':String(r.r)):'';
+    const f=x=>(x===null||x===undefined)?'':(Math.round(x*100)/100);
+    lines.push([o.num,o.id,LEVELS[o.lv]||o.lv,o.name,o.par,ORIGIN[o.o],o.e?EVID[o.e]:'',own,(r&&r.w!==undefined&&r.w!==1)?r.w:'',(r&&r.n)||'',f(a.rolled),a.na?'N/A':f(a.val),a.leaves,a.assessed].map(csvEsc).join(','));
+  }
+  return lines.join('\r\n');
+}
+function parseCSV(text){
+  const rows=[]; let row=[],cur='',q=false;
+  text=text.replace(/^\uFEFF/,'');
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(cur); cur=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(cur); cur=''; if(row.length>1||row[0]!=='') rows.push(row); row=[]; }
+    else cur+=c;
+  }
+  if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function parseRatingCell(s){
+  s=(s||'').trim(); if(s==='') return undefined;
+  if(/^n\/?a$/i.test(s)) return NA;
+  const v=Number(s); if(Number.isInteger(v)&&v>=0&&v<SCALE.length) return v; return null;
+}
+function hashOf(num){ return '#n-'+num.replace(/\./g,'-'); }
+function numFromHash(h){ const m=/^#n-(\d+(?:-\d+)*)$/.exec(h||''); if(!m) return null; const num=m[1].replace(/-/g,'.'); return N.has(num)?num:null; }
+window.__pcfLogic={computeAll,overall,toCSV,parseCSV,parseRatingCell,hashOf,numFromHash,descendants,N,KIDS,ROOTS}; // exposed for testing only
+
+/* ---------------------------------------------------------------- state */
+const LS='pcf-maturity-explorer-v1-'+((DATA&&DATA.key)||'x');
+let ratings={}, settings={method:'avg',basis:'mixed',hm:'2'};
+let AGG=new Map(), unsynced=new Set(), expanded=new Set(), pendingApply=null, mode='device', readOnly=false, DB=null, query='', lastSnapOk=false;
+try{ const s=JSON.parse(localStorage.getItem(LS)||'null'); if(s){ ratings=s.ratings||{}; Object.assign(settings,s.settings||{}); } }catch(e){}
+function saveLocal(){ try{ localStorage.setItem(LS,JSON.stringify({ratings,settings})); }catch(e){} }
+const $=id=>document.getElementById(id);
+function esc(s){ return String(s===null||s===undefined?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function cat(num){ return num.split('.')[0]; }
+function recompute(){ AGG=computeAll(ratings,settings.method,settings.basis); }
+
+/* ---------------------------------------------------------------- widgets */
+function fmt(v){ return v===null||v===undefined?'':(Math.round(v*10)/10).toFixed(1); }
+function pill(a){
+  if(!a) return '<span class="pill mnone">–</span>';
+  if(a.na) return '<span class="pill mna" title="Not applicable">n/a</span>';
+  if(a.val===null) return '<span class="pill mnone" title="Not assessed">–</span>';
+  const k=Math.max(0,Math.min(SCALE.length-1,Math.round(a.val)));
+  return '<span class="pill m'+mk(a.val)+'" title="'+esc(SCALE[k][0])+'">'+fmt(a.val)+'</span>';
+}
+function cov(a){
+  if(!a||a.na||!a.leaves) return '';
+  const p=Math.round(100*a.assessed/a.leaves);
+  return '<span class="cov" title="'+a.assessed+' of '+a.leaves+' leaf items rated"><i style="width:'+p+'%"></i></span>';
+}
+function trunc(s,n){ return s.length>n?s.slice(0,n-1).trimEnd()+'…':s; }
+function link(num,text){ return '<a href="'+hashOf(num)+'">'+(text===undefined?esc(num):text)+'</a>'; }
+function status(){
+  const el=$('status'); let dot='',txt='';
+  if(mode==='shared'){ dot='ok'; txt=readOnly?'Shared ratings, read-only for you':'Shared ratings saved live'; }
+  else if(mode==='loading'){ dot='warn'; txt='Connecting to shared store…'; }
+  else if(mode==='error'){ dot='bad'; txt='Shared store not reachable: ratings kept on this device'; }
+  else { dot='warn'; txt='Ratings kept on this device only'; }
+  let extra='';
+  if(DB&&!readOnly&&unsynced.size) extra=' <button class="hbtn" type="button" data-act="sync">Save device ratings to shared store</button>';
+  el.innerHTML='<span class="dot '+dot+'"></span><span>'+esc(txt)+'</span>'+extra;
+}
+
+/* ---------------------------------------------------------------- navigation tree */
+function treeRows(list,depth){
+  let h='';
+  for(const num of list){
+    const o=N.get(num), kids=KIDS.get(num), a=AGG.get(num), open=expanded.has(num), sel=(num===CUR);
+    h+='<div class="trow'+(sel?' sel':'')+'" style="padding-left:'+(4+depth*14)+'px">'+
+      '<button class="caret'+(kids.length?'':' leaf')+'" type="button" data-act="toggle" data-num="'+num+'" aria-label="'+(open?'Collapse':'Expand')+' '+esc(num)+'" aria-expanded="'+(open?'true':'false')+'">'+(open?'&#9662;':'&#9656;')+'</button>'+
+      '<a class="tl" href="'+hashOf(num)+'" title="'+esc(num+' '+o.name)+'"><span class="tn">'+esc(num)+'</span>'+esc(o.name)+'</a>'+pill(a)+'</div>';
+    if(kids.length&&open) h+=treeRows(kids,depth+1);
+  }
+  return h;
+}
+function searchRows(q){
+  const t=q.trim().toLowerCase(); const out=[];
+  for(const o of N.values()){
+    if(o.num.toLowerCase().startsWith(t)||o.id.toLowerCase().includes(t)||o.name.toLowerCase().includes(t)){ out.push(o); if(out.length>=120) break; }
+  }
+  if(!out.length) return '<div class="small muted" style="padding:10px 14px">No matches.</div>';
+  return '<div class="small muted" style="padding:4px 14px">'+out.length+(out.length>=120?'+':'')+' matches</div>'+out.map(o=>
+    '<div class="trow"><a class="tl" href="'+hashOf(o.num)+'" title="'+esc(o.name)+'"><span class="tn">'+esc(o.num)+'</span>'+esc(o.name)+'</a>'+pill(AGG.get(o.num))+'</div>').join('');
+}
+function renderNav(){
+  const nav=$('nav'), top=nav.scrollTop;
+  nav.innerHTML=query.trim()?searchRows(query):('<div class="trow" style="margin-bottom:4px"><a class="tl" href="#home"><b>Overview and heatmap</b></a></div>'+treeRows(ROOTS,0));
+  nav.scrollTop=top;
+  const s=nav.querySelector('.trow.sel'); if(s&&!query.trim()&&nav._follow){ s.scrollIntoView({block:'nearest'}); nav._follow=false; }
+}
+
+/* ---------------------------------------------------------------- main views */
+let CUR=null;
+function chip(num,withNum,short){
+  const o=N.get(num), a=AGG.get(num);
+  let cls='mnone'; if(a&&a.na) cls='mna'; else if(a&&a.val!==null) cls='m'+mk(a.val);
+  const label=short&&o.name.length>38?o.name.slice(0,36)+'…':o.name;
+  return '<a class="chip '+cls+'" href="'+hashOf(num)+'" title="'+esc(num+' '+o.name+(a&&a.val!==null?': '+fmt(a.val):''))+'"><span class="cn">'+esc(num)+'</span>'+esc(label)+'</a>';
+}
+function legend(){
+  return '<div class="legend">'+SCALE.map((s,i)=>'<span><span class="pill m'+mk(i)+'">'+i+'</span> '+esc(s[0])+'</span>').join('')+'<span><span class="pill mnone">–</span> Not assessed</span><span><span class="pill mna">n/a</span> Not applicable</span></div>';
+}
+function renderHome(){
+  const ov=overall(AGG,settings.method), pct=ov.leaves?Math.round(100*ov.assessed/ov.leaves):0, ratedCats=ROOTS.filter(r=>{const a=AGG.get(r); return !a.na&&a.val!==null;}).length;
+  const lowRows=[...N.values()].filter(o=>(o.lv===2||o.lv===3)&&AGG.get(o.num).val!==null&&AGG.get(o.num).assessed>0).sort((a,b)=>AGG.get(a.num).val-AGG.get(b.num).val).slice(0,8);
+  const gapRows=[...N.values()].filter(o=>o.lv===2).map(o=>({o,a:AGG.get(o.num)})).filter(x=>!x.a.na&&x.a.leaves-x.a.assessed>0).sort((x,y)=>(y.a.leaves-y.a.assessed)-(x.a.leaves-x.a.assessed)).slice(0,8);
+  let h='<h1>'+esc(DATA.title)+'</h1><div class="muted">Version '+esc(DATA.version)+' · '+N.size.toLocaleString()+' items, each one a link. Rate any item; ratings roll up the hierarchy and can be pushed down from any level.</div>';
+  h+='<div class="card"><div class="grid3"><div><h3>Overall maturity</h3><div class="big">'+(ov.val===null?'–':fmt(ov.val))+'</div><div class="small muted">'+esc(({avg:'Weighted average',min:'Weakest link',max:'Best'})[settings.method])+' of the '+ratedCats+' categor'+(ratedCats===1?'y':'ies')+' rated so far (of '+ROOTS.length+')</div></div>'+
+    '<div><h3>Leaf items rated</h3><div class="big">'+ov.assessed.toLocaleString()+'<span class="small muted"> of '+ov.leaves.toLocaleString()+'</span></div><div>'+cov({leaves:ov.leaves,assessed:ov.assessed})+' '+pct+'%</div></div>'+
+    '<div><h3>How to use</h3><div class="small">Open a category, then rate its items in the table. Use “Apply downward” on any item to set everything beneath it. Switch roll-up method and basis in the header.</div></div></div></div>';
+  h+='<div class="row" style="margin:14px 0 8px"><b>Heatmap</b><div class="seg" role="group" aria-label="Heatmap depth"><button type="button" data-act="hm" data-val="2" aria-pressed="'+(settings.hm==='2')+'">Groups (level 2)</button><button type="button" data-act="hm" data-val="3" aria-pressed="'+(settings.hm==='3')+'">Processes (level 3)</button></div></div>'+legend();
+  h+='<div class="hm" style="margin-top:10px">';
+  for(const r of ROOTS){
+    const a=AGG.get(r), kids=KIDS.get(r);
+    h+='<div class="card"><h3><span>'+link(r,esc(r)+' '+esc(N.get(r).name))+'</span><span>'+pill(a)+'</span></h3><div class="small muted" style="margin-bottom:6px">'+cov(a)+' '+(a.leaves?a.assessed+' of '+a.leaves+' leaf items rated':'')+'</div><div class="chips">';
+    for(const k of kids){
+      if(settings.hm==='3'){ h+='<span class="small muted" style="width:100%;margin-top:4px">'+esc(k)+' '+esc(N.get(k).name)+'</span>'; for(const g of KIDS.get(k)) h+=chip(g,true,true); if(!KIDS.get(k).length) h+=chip(k,true,true); }
+      else h+=chip(k,true,true);
+    }
+    h+='</div></div>';
+  }
+  h+='</div>';
+  h+='<div class="grid3" style="margin-top:14px"><div class="card"><h3>Lowest maturity (groups and processes)</h3>'+(lowRows.length?'<table><tbody>'+lowRows.map(o=>'<tr><td class="num">'+esc(o.num)+'</td><td>'+link(o.num,esc(o.name))+'</td><td>'+pill(AGG.get(o.num))+'</td></tr>').join('')+'</tbody></table>':'<div class="small muted">Rate some items to see where maturity is lowest.</div>')+'</div>'+
+    '<div class="card"><h3>Largest unrated areas (groups)</h3><table><tbody>'+gapRows.map(x=>'<tr><td class="num">'+esc(x.o.num)+'</td><td>'+link(x.o.num,esc(x.o.name))+'</td><td class="small muted">'+(x.a.leaves-x.a.assessed)+' to rate</td></tr>').join('')+'</tbody></table></div></div>';
+  h+=sourcesHTML()+attrHTML();
+  $('main').innerHTML=h;
+}
+function sourcesHTML(){
+  if(!DATA.src||!Object.keys(DATA.src).length) return '';
+  const codes=Object.keys(DATA.src).sort((a,b)=>(a[0]===b[0]?parseInt(a.slice(1),10)-parseInt(b.slice(1),10):a<b?-1:1));
+  return '<details style="margin-top:18px"><summary>Sources behind the local elements ('+codes.length+')</summary><table><tbody>'+codes.map(c=>{ const s=DATA.src[c]; return '<tr><td class="num"><b>'+esc(c)+'</b></td><td>'+(s[1]?'<a href="'+esc(s[1])+'" target="_blank" rel="noopener noreferrer">'+esc(s[0])+'</a>':esc(s[0]))+'</td></tr>'; }).join('')+'</tbody></table></details>';
+}
+function attrHTML(){ return '<footer class="attr">'+esc(DATA.attribution)+' '+esc(DATA.notice)+'</footer>'; }
+function segHTML(num,own){
+  const dis=readOnly?' disabled':'';
+  let h='<div class="seg" role="group" aria-label="Maturity of '+esc(num)+'">';
+  h+='<button type="button" data-act="rate" data-num="'+num+'" data-val="clear" aria-pressed="'+(own===undefined)+'" title="Clear this rating"'+dis+'>Clear</button>';
+  h+='<button type="button" data-act="rate" data-num="'+num+'" data-val="'+NA+'" aria-pressed="'+(own===NA)+'" title="Not applicable in '+esc(ORG)+': excluded from roll-ups"'+dis+'>N/A</button>';
+  SCALE.forEach((s,i)=>{ h+='<button type="button" class="m'+mk(i)+'" data-act="rate" data-num="'+num+'" data-val="'+i+'" aria-pressed="'+(own===i)+'" title="'+esc(i+' '+s[0]+': '+s[1])+'"'+dis+'>'+i+'</button>'; });
+  return h+'</div>';
+}
+function selectHTML(num,own){
+  const dis=readOnly?' disabled':'';
+  let h='<select class="child-rate" data-num="'+num+'" aria-label="Maturity of '+esc(num)+'"'+dis+'><option value="clear"'+(own===undefined?' selected':'')+'>–</option><option value="'+NA+'"'+(own===NA?' selected':'')+'>N/A</option>';
+  SCALE.forEach((s,i)=>{ h+='<option value="'+i+'"'+(own===i?' selected':'')+'>'+i+' '+esc(s[0])+'</option>'; });
+  return h+'</select>';
+}
+function renderItem(num){
+  const o=N.get(num), a=AGG.get(num), kids=KIDS.get(num), r=ratings[num]||{}, own=(r.r===undefined||r.r===null)?undefined:r.r;
+  const anc=ancestors(num), sib=o.par?KIDS.get(o.par):ROOTS, si=sib.indexOf(num);
+  let h='<div class="crumbs"><a href="#home">Overview</a>'+anc.map(x=>'<span>›</span>'+link(x,esc(x)+' '+esc(N.get(x).name))).join('')+'</div>';
+  h+='<h1><span class="muted">'+esc(num)+'</span> '+esc(o.name)+'</h1>';
+  h+='<div class="badges"><span class="badge">Level '+o.lv+' · '+esc(LEVELS[o.lv]||'')+'</span><span class="badge'+(o.o==='L'?' local':'')+'">'+esc(ORIGIN[o.o])+'</span>'+(o.id?'<span class="badge">ID '+esc(o.id)+'</span>':'')+(o.e?'<span class="badge'+(o.e==='p'?' local':' val')+'">'+esc(EVID[o.e])+'</span>':'')+(kids.length?'<span class="badge">'+kids.length+' children · '+descendants(num).length+' items below</span>':'<span class="badge">Leaf item</span>')+'</div>';
+  if(o.bn) h+='<div class="small muted">APQC’s wording: '+esc(o.bn)+'</div>';
+  if(o.d) h+='<div class="def">'+esc(o.d)+'<div class="small muted">Drafted wording for this framework, not APQC’s.</div></div>';
+  if(o.s) h+='<div class="small muted">Sources: '+o.s.split(/\s*,\s*/).map(c=>(DATA.src&&DATA.src[c]&&DATA.src[c][1])?'<a href="'+esc(DATA.src[c][1])+'" target="_blank" rel="noopener noreferrer" title="'+esc(DATA.src[c][0])+'">'+esc(c)+'</a>':esc(c)).join(', ')+'</div>';
+  /* maturity card */
+  h+='<div class="card"><h3>Maturity</h3>';
+  if(readOnly) h+='<div class="banner">You can view the shared ratings but not change them.</div>';
+  h+='<div class="grid3"><div><div class="small muted">Set directly on this item</div><div style="margin:6px 0">'+segHTML(num,own)+'</div>'+(own!==undefined&&own>=0?'<div class="small muted">'+esc(SCALE[own][0])+': '+esc(SCALE[own][1])+'</div>':'')+'</div>';
+  h+='<div><div class="small muted">Rolled up from below ('+esc(({avg:'weighted average',min:'weakest link',max:'best'})[settings.method])+')</div><div class="big">'+(kids.length?(a.rolled===null?'–':fmt(a.rolled)):'n/a')+'</div><div class="small muted">'+(kids.length?cov(a)+' '+a.assessed+' of '+a.leaves+' leaf items rated':'This is a leaf item.')+'</div></div>';
+  h+='<div><div class="small muted">Counts in the parent’s roll-up as</div><div class="big">'+(a.na?'n/a':(a.val===null?'–':fmt(a.val)))+'</div><div class="small muted">'+(a.na?'Excluded from every roll-up':(a.direct?'Your direct rating wins over the roll-up':(kids.length?'Computed from the items below':'')))+'</div></div></div>';
+  if(a.direct&&a.rolled!==null&&Math.abs(a.rolled-own)>=0.5) h+='<div class="banner">Gap: you rated this item '+own+' but its children roll up to '+fmt(a.rolled)+'. Review the children or switch the basis to “Leaf ratings only”.</div>';
+  if(kids.length&&settings.basis==='leaves'&&own!==undefined) h+='<div class="banner">Basis is “Leaf ratings only”: the rating set on this item is stored but ignored by the roll-up.</div>';
+  h+='<div class="row" style="margin-top:12px"><label class="small">Weight in the parent’s roll-up <input id="w-in" type="number" min="0" max="10" step="0.5" value="'+(r.w!==undefined?r.w:1)+'" style="width:70px"'+(readOnly?' disabled':'')+'></label>'+(r.t?'<span class="small muted">Last changed '+esc(new Date(r.t*1000).toLocaleDateString())+'</span>':'')+'</div>';
+  h+='<div style="margin-top:10px"><label class="small muted" for="note-in">Note (evidence, owner, rationale)</label><textarea id="note-in" class="note" maxlength="400"'+(readOnly?' disabled':'')+'>'+esc(r.n||'')+'</textarea></div>';
+  if(kids.length){
+    const nBelowLeaves=descendants(num).filter(x=>!KIDS.get(x).length).length, nBelowAll=descendants(num).length;
+    h+='<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><div class="small muted" style="margin-bottom:6px">Apply downward (decompose)</div><div class="row">'+
+      '<span>Set</span><select id="ap-val" aria-label="Rating to apply"'+(readOnly?' disabled':'')+'><option value="'+(own!==undefined?own:'2')+'">'+(own!==undefined?(own===NA?'N/A':own+' (this item’s rating)'):'2 Managed')+'</option>'+['clear',NA].map(v=>'<option value="'+v+'">'+(v==='clear'?'Clear':'N/A')+'</option>').join('')+SCALE.map((s,i)=>'<option value="'+i+'">'+i+' '+esc(s[0])+'</option>').join('')+'</select>'+
+      '<span>on</span><select id="ap-scope" aria-label="Scope"'+(readOnly?' disabled':'')+'><option value="leaves">leaf items below ('+nBelowLeaves+')</option><option value="all">every item below ('+nBelowAll+')</option></select>'+
+      '<select id="ap-mode" aria-label="Overwrite mode"'+(readOnly?' disabled':'')+'><option value="unrated">only where unrated</option><option value="overwrite">overwrite existing</option></select>'+
+      '<button type="button" class="btn" data-act="apply" data-num="'+num+'"'+(readOnly?' disabled':'')+'>'+(pendingApply&&pendingApply.num===num?'Confirm: change '+pendingApply.count+' items':'Apply')+'</button>'+
+      '<button type="button" class="btn ghost" data-act="clearbelow" data-num="'+num+'"'+(readOnly?' disabled':'')+'>'+(pendingApply&&pendingApply.num===num&&pendingApply.clear?'Confirm: clear ratings below':'Clear all below')+'</button></div>'+
+      '<div class="small muted" style="margin-top:6px">Rating leaves keeps the roll-up honest: parents then compute from the items beneath them. “Every item” also fixes values on intermediate levels, which then win over the roll-up.</div></div>';
+  }
+  h+='</div>';
+  /* children table */
+  if(kids.length){
+    h+='<h2>Items in this '+(LEVELS[o.lv]||'item').toLowerCase()+' ('+kids.length+')</h2><div class="card tblwrap" style="padding:6px 10px"><table><thead><tr><th>Number</th><th>Name</th><th>Set directly</th><th>Maturity</th><th>Rated</th></tr></thead><tbody>';
+    for(const k of kids){
+      const ko=N.get(k), ka=AGG.get(k), kr=ratings[k], kown=(kr&&kr.r!==undefined&&kr.r!==null)?kr.r:undefined;
+      h+='<tr><td class="num">'+link(k,esc(k))+'</td><td>'+link(k,esc(ko.name))+(ko.o==='L'?' <span class="badge local">local</span>':'')+(KIDS.get(k).length?' <span class="small muted">('+KIDS.get(k).length+')</span>':'')+'</td><td>'+selectHTML(k,kown)+'</td><td>'+pill(ka)+'</td><td>'+cov(ka)+'</td></tr>';
+    }
+    h+='</tbody></table></div>';
+  }
+  /* neighbours + permalink */
+  h+='<div class="row" style="margin-top:14px">'+(si>0?'<a href="'+hashOf(sib[si-1])+'" title="'+esc(N.get(sib[si-1]).name)+'">‹ '+esc(sib[si-1])+' '+esc(trunc(N.get(sib[si-1]).name,44))+'</a>':'')+(si<sib.length-1?'<a href="'+hashOf(sib[si+1])+'" title="'+esc(N.get(sib[si+1]).name)+'">'+esc(sib[si+1])+' '+esc(trunc(N.get(sib[si+1]).name,44))+' ›</a>':'')+(o.par?'<a href="'+hashOf(o.par)+'">↑ Up to '+esc(o.par)+'</a>':'<a href="#home">↑ Overview</a>')+'</div>';
+  h+='<div class="linkbox" style="margin-top:12px"><span class="small muted">Link to this item</span><input id="permalink" readonly value="'+esc(location.href.split('#')[0]+hashOf(num))+'" aria-label="Link to this item"><button class="btn ghost" type="button" data-act="copy">Copy</button></div>';
+  h+=attrHTML();
+  $('main').innerHTML=h;
+}
+function render(){
+  recompute();
+  const main=$('main'), top=main.scrollTop, a=document.activeElement, keepId=a&&a.id;
+  renderNav();
+  if(CUR) renderItem(CUR); else renderHome();
+  main.scrollTop=top; status();
+}
+function route(){
+  const num=numFromHash(location.hash); const changed=(num!==CUR); CUR=num;
+  if(num){ for(const a of ancestors(num)) expanded.add(a); }
+  pendingApply=null; $('nav')._follow=true;
+  render(); if(changed) $('main').scrollTop=0;
+  document.body.classList.remove('navopen');
+  document.title=(num?num+' '+N.get(num).name+' · ':'')+((DATA&&DATA.brand)||'PCF')+': Maturity Explorer';
+}
+
+/* ---------------------------------------------------------------- editing */
+const dirty=new Set(), inflight=new Set(); let flushTimer=null;
+function touch(num){ if(readOnly) return; const c=cat(num); if(DB){ dirty.add(c); schedule(); } else unsynced.add(c); saveLocal(); }
+function schedule(){ clearTimeout(flushTimer); flushTimer=setTimeout(flush,700); }
+function catRatings(c){
+  const out={}; for(const k of Object.keys(ratings)){ if(cat(k)!==c) continue; const r=ratings[k]; const e={}; if(r.r!==undefined&&r.r!==null) e.r=r.r; if(r.w!==undefined&&r.w!==1) e.w=r.w; if(r.n) e.n=r.n; if(r.t) e.t=r.t; if(Object.keys(e).length) out[k.replace(/\./g,'-')]=e; }
+  return out;
+}
+async function flush(){
+  if(!DB||readOnly) return;
+  for(const c of [...dirty]){
+    if(inflight.has(c)) continue;
+    dirty.delete(c); inflight.add(c);
+    try{ await DB.doc('maturity/c'+c).set({v:1,ratings:catRatings(c)}); unsynced.delete(c); if(mode!=='shared'){ mode='shared'; } status(); }
+    catch(e){ const code=e&&e.code; if(code==='invalid_argument'||code==='revoked'||code==='not_granted'){ readOnly=(code==='invalid_argument'); mode=readOnly?'shared':'device'; unsynced.add(c); } else { mode='error'; unsynced.add(c); } status(); render(); }
+    finally{ inflight.delete(c); }
+    if(dirty.has(c)) schedule();
+  }
+}
+function setRating(num,val){
+  if(readOnly) return;
+  const r=ratings[num]||(ratings[num]={});
+  if(val==='clear'||val===null) delete r.r; else r.r=Number(val);
+  r.t=Math.floor(Date.now()/1000);
+  if(r.r===undefined&&(r.w===undefined||r.w===1)&&!r.n) delete ratings[num];
+  touch(num);
+}
+function applyBelow(num,val,scope,modeSel){
+  const list=descendants(num).filter(x=>scope==='all'||!KIDS.get(x).length);
+  const targets=list.filter(x=>modeSel==='overwrite'||val==='clear'||!(ratings[x]&&ratings[x].r!==undefined&&ratings[x].r!==null));
+  return targets;
+}
+
+/* ---------------------------------------------------------------- modal, export, import */
+function modal(html){ $('mbox').innerHTML=html; $('modal').hidden=false; }
+function closeModal(){ $('modal').hidden=true; $('mbox').innerHTML=''; }
+function scaleModal(){
+  modal('<h2 style="margin-top:0">Maturity scale</h2><div class="small muted">'+(DATA&&DATA.scale?'The scale configured for this page.':'A default staged scale (0 to 5, CMMI-style); the builder accepts your own labels (--scale).')+' “N/A” marks items that '+esc(ORG)+' does not perform; they are excluded from every roll-up.</div><table style="margin-top:8px"><tbody>'+SCALE.map((s,i)=>'<tr><td><span class="pill m'+mk(i)+'">'+i+'</span></td><td><b>'+esc(s[0])+'</b></td><td>'+esc(s[1])+'</td></tr>').join('')+'</tbody></table><h2>How roll-up works</h2><div class="small">An item’s <b>rolled-up</b> value is the weighted average (or minimum, or maximum) of its children’s values, level by level, ignoring unrated and N/A children. With basis “ratings set at any level win”, a rating you set on a parent is used as its value; with “leaf ratings only”, parents always compute from the leaves. “Apply downward” copies a rating to the items beneath an item.</div><div class="row" style="margin-top:14px"><button class="btn" type="button" data-act="close">Close</button></div>');
+}
+async function exportCSV(){
+  const csv=toCSV(ratings,AGG); const name='IT_Services_PCF_maturity_'+new Date().toISOString().slice(0,10)+'.csv';
+  let dl=null; try{ dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null; }catch(e){}
+  if(dl){ try{ await dl.save({filename:name,data:csv}); return; }catch(e){ if(e&&e.code==='declined') return; } }
+  modal('<h2 style="margin-top:0">Export CSV</h2><div class="small muted">Copy this text into a file named '+esc(name)+'.</div><textarea id="csvout" readonly>'+esc(csv)+'</textarea><div class="row" style="margin-top:10px"><button class="btn" type="button" data-act="close">Close</button></div>');
+}
+function importModal(){
+  modal('<h2 style="margin-top:0">Import ratings</h2><div class="small muted">Paste a CSV exported from this page (columns Number, Own rating, Weight, Note). Blank ratings are left unchanged. Values: 0 to '+(SCALE.length-1)+' or N/A.</div><textarea id="csvin" placeholder="Number,…,Own rating,Weight,Note"></textarea><div class="row" style="margin-top:8px"><input type="file" id="csvfile" accept=".csv,text/csv" aria-label="Choose a CSV file"><button class="btn" type="button" data-act="import-run"'+(readOnly?' disabled':'')+'>Import</button><button class="btn ghost" type="button" data-act="clearall"'+(readOnly?' disabled':'')+'>Clear all ratings</button><button class="btn ghost" type="button" data-act="close">Close</button></div><div id="imsg" class="small" style="margin-top:8px"></div>');
+  const f=$('csvfile'); if(f) f.addEventListener('change',()=>{ const file=f.files&&f.files[0]; if(!file) return; const fr=new FileReader(); fr.onload=()=>{ $('csvin').value=String(fr.result||''); }; fr.readAsText(file); });
+}
+function runImport(){
+  const rows=parseCSV($('csvin').value||''); const msg=$('imsg');
+  if(rows.length<2){ msg.textContent='Nothing to import.'; return; }
+  const head=rows[0].map(s=>s.trim().toLowerCase()); const iI=head.indexOf('id'), iN=head.indexOf('number'), iR=head.indexOf('own rating'), iW=head.indexOf('weight'), iT=head.indexOf('note');
+  if(iN<0||iR<0){ msg.textContent='The header must include “Number” and “Own rating”.'; return; }
+  let applied=0,skipped=0,bad=0,remapped=0; const now=Math.floor(Date.now()/1000);
+  for(const row of rows.slice(1)){
+    let num=(row[iN]||'').trim(); const rid=iI>=0?(row[iI]||'').trim():'';
+    if(rid&&BYID.has(rid)&&(!N.has(num)||N.get(num).id!==rid)){ num=BYID.get(rid); remapped++; }
+    if(!N.has(num)){ if(num) skipped++; continue; }
+    const v=parseRatingCell(row[iR]); if(v===null){ bad++; continue; }
+    const r=ratings[num]||(ratings[num]={}); let ch=false;
+    if(v!==undefined){ r.r=v; ch=true; }
+    if(iW>=0&&row[iW]&&row[iW].trim()!==''&&!isNaN(Number(row[iW]))){ r.w=Number(row[iW]); ch=true; }
+    if(iT>=0&&row[iT]!==undefined&&row[iT].trim()!==''){ r.n=row[iT].slice(0,400); ch=true; }
+    if(ch){ r.t=now; applied++; touch(num); } else if(!r.r&&r.r!==0&&r.w===undefined&&!r.n) delete ratings[num];
+  }
+  render(); msg.textContent='Imported '+applied+' items'+(remapped?' ('+remapped+' matched by ID because the number had changed)':'')+(skipped?'; '+skipped+' unknown numbers skipped':'')+(bad?'; '+bad+' invalid ratings skipped':'')+'.';
+}
+
+/* ---------------------------------------------------------------- events */
+document.addEventListener('click',function(ev){
+  const t=ev.target.closest('[data-act]'); if(!t){ if(ev.target.id==='modal') closeModal(); return; }
+  const act=t.dataset.act, num=t.dataset.num;
+  if(act==='toggle'){ if(expanded.has(num)) expanded.delete(num); else expanded.add(num); renderNav(); }
+  else if(act==='rate'){ setRating(num,t.dataset.val); render(); }
+  else if(act==='hm'){ settings.hm=t.dataset.val; saveLocal(); render(); }
+  else if(act==='navopen'){ document.body.classList.toggle('navopen'); }
+  else if(act==='optopen'){ document.body.classList.toggle('optopen'); }
+  else if(act==='copy'){ const el=$('permalink'); if(el){ el.focus(); el.select(); try{ navigator.clipboard.writeText(el.value); t.textContent='Copied'; }catch(e){ t.textContent='Press Ctrl+C'; } } }
+  else if(act==='apply'){
+    const val=$('ap-val').value, scope=$('ap-scope').value, ms=$('ap-mode').value, targets=applyBelow(num,val,scope,ms);
+    if(!targets.length){ pendingApply=null; render(); return; }
+    if(!(pendingApply&&pendingApply.num===num&&!pendingApply.clear&&pendingApply.key===val+scope+ms)){ pendingApply={num,count:targets.length,key:val+scope+ms}; render(); return; }
+    const now=Math.floor(Date.now()/1000);
+    for(const x of targets){ const r=ratings[x]||(ratings[x]={}); if(val==='clear') delete r.r; else r.r=Number(val); r.t=now; if(r.r===undefined&&(r.w===undefined||r.w===1)&&!r.n) delete ratings[x]; touch(x); }
+    pendingApply=null; render();
+  }
+  else if(act==='clearbelow'){
+    const list=descendants(num).filter(x=>ratings[x]&&ratings[x].r!==undefined);
+    if(!list.length){ pendingApply=null; render(); return; }
+    if(!(pendingApply&&pendingApply.num===num&&pendingApply.clear)){ pendingApply={num,clear:true,count:list.length}; render(); return; }
+    for(const x of list){ delete ratings[x].r; if((ratings[x].w===undefined||ratings[x].w===1)&&!ratings[x].n) delete ratings[x]; touch(x); }
+    pendingApply=null; render();
+  }
+  else if(act==='export'){ exportCSV(); }
+  else if(act==='import'){ importModal(); }
+  else if(act==='import-run'){ runImport(); }
+  else if(act==='clearall'){
+    if(t.dataset.sure!=='1'){ t.dataset.sure='1'; t.textContent='Confirm: clear every rating'; return; }
+    for(const k of Object.keys(ratings)){ delete ratings[k]; touch(k); } for(const c of ROOTS) { if(DB&&!readOnly){ dirty.add(cat(c)); } } schedule(); render(); $('imsg').textContent='All ratings cleared.'; t.dataset.sure='0'; t.textContent='Clear all ratings';
+  }
+  else if(act==='scale'){ scaleModal(); }
+  else if(act==='close'){ closeModal(); }
+  else if(act==='sync'){ for(const c of unsynced) dirty.add(c); schedule(); }
+});
+document.addEventListener('change',function(ev){
+  const t=ev.target;
+  if(t.classList&&t.classList.contains('child-rate')){ setRating(t.dataset.num,t.value); render(); }
+  else if(t.id==='w-in'&&CUR){ const v=Number(t.value); if(!isNaN(v)&&v>=0){ const r=ratings[CUR]||(ratings[CUR]={}); r.w=v; r.t=Math.floor(Date.now()/1000); if(v===1&&r.r===undefined&&!r.n) delete ratings[CUR]; touch(CUR); render(); } }
+  else if(t.id==='note-in'&&CUR){ const r=ratings[CUR]||(ratings[CUR]={}); r.n=t.value.slice(0,400); r.t=Math.floor(Date.now()/1000); if(!r.n&&r.r===undefined&&(r.w===undefined||r.w===1)) delete ratings[CUR]; touch(CUR); render(); }
+  else if(t.id==='method'){ settings.method=t.value; saveLocal(); render(); }
+  else if(t.id==='basis'){ settings.basis=t.value; saveLocal(); render(); }
+});
+$('q').addEventListener('input',function(){ query=this.value; renderNav(); });
+document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'&&!$('modal').hidden) closeModal(); });
+window.addEventListener('hashchange',route);
+
+/* ---------------------------------------------------------------- shared store (optional) */
+async function connect(){
+  if(!(window.claude&&window.claude.use)) return;
+  mode='loading'; status();
+  let user=null,db=null;
+  try{ db=await window.claude.use('db'); }catch(e){}
+  try{ user=await window.claude.use('user'); }catch(e){}
+  if(!db){ mode='device'; status(); return; }
+  DB=db;
+  try{ const cw=user?await user.can('data.write'):null; if(cw===false){ readOnly=true; } }catch(e){}
+  const timer=setTimeout(()=>{ if(!lastSnapOk){ mode='error'; status(); } },10000);
+  const seen=new Set();
+  for(const c of ROOTS.map(cat)){
+    try{
+      DB.doc('maturity/c'+c).onSnapshot(function(snap){
+        if(snap.metadata&&snap.metadata.hasPendingWrites) return;
+        if(snap.metadata&&snap.metadata.fromCache) return;
+        lastSnapOk=true; clearTimeout(timer); if(mode!=='shared') mode='shared';
+        const first=!seen.has(c); seen.add(c);
+        const hasLocal=Object.keys(ratings).some(k=>cat(k)===c);
+        if(!snap.exists){ if(first&&hasLocal) unsynced.add(c); status(); return; }
+        const remote=(snap.data()&&snap.data().ratings)||{};
+        for(const k of Object.keys(ratings)) if(cat(k)===c) delete ratings[k];
+        for(const k of Object.keys(remote)){ const e=remote[k]; ratings[k.replace(/-/g,'.')]={r:e.r,w:e.w,n:e.n,t:e.t}; }
+        unsynced.delete(c); saveLocal(); render();
+      },function(err){ mode=(err&&err.code==='revoked')?'device':'error'; status(); });
+    }catch(e){ mode='error'; status(); }
+  }
+}
+
+/* ---------------------------------------------------------------- start */
+$('method').value=settings.method; $('basis').value=settings.basis;
+if(DATA&&DATA.brand) $('brand').innerHTML=esc(DATA.brand)+' <small>Maturity Explorer</small>';
+route(); connect();
+})();
+</script>
+</body>
+</html>
